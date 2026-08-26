@@ -1,0 +1,6 @@
+{
+  "name": "DocVisual AI Extractor",
+  "description": "Extractor visual e interactivo de PDFs a Markdown estructurado con detección y recorte de tablas, gráficos e imágenes potenciado por Gemini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
