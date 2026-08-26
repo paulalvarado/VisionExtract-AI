@@ -1,0 +1,43 @@
+# Dependencias (se instalan frescas dentro del build)
+node_modules/
+**/node_modules/
+
+# Builds locales
+dist/
+build/
+public/build/
+
+# Entorno (se inyecta en runtime, nunca en la imagen)
+.env
+.env.*
+!.env.example
+
+# Git / CI
+.git/
+.gitignore
+.github/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs y temporales
+*.log
+logs/
+tmp/
+coverage/
+
+# Docker (evita contexto recursivo)
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Lockfiles alternativos (se usa package-lock.json)
+bun.lock
+pnpm-lock.yaml
+yarn.lock
+
+# Docs
+*.md
