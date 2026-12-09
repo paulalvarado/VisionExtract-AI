@@ -1,18 +1,54 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Google AI Studio App</title>
-    <meta name="description" content="An application built with Google AI Studio." />
-    <meta property="og:title" content="My Google AI Studio App" />
-    <meta property="og:description" content="An application built with Google AI Studio." />
+    <title>VisionExtract AI</title>
+    <meta
+      name="description"
+      content="Banco de extracción visual: marca las tablas, gráficos y figuras de un PDF, ocúltalas con su rótulo y obtén el documento en Markdown estructurado."
+    />
+    <!-- Fuente de verdad del tema: "light dark" sigue al sistema; "light" o
+         "dark" es la elección del usuario. El script de debajo la aplica antes
+         del primer pintado para que la página no destelle. -->
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        // Migración: el tema antiguo se guardaba siempre, aunque coincidiera
+        // con el sistema. Solo se conserva si de verdad lo contradice.
+        var legacy = localStorage.getItem('vx-theme');
+        if (legacy !== null) {
+          localStorage.removeItem('vx-theme');
+          var system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          if ((legacy === 'light' || legacy === 'dark') && legacy !== system && localStorage.getItem('color-scheme') === null) {
+            localStorage.setItem('color-scheme', legacy);
+          }
+        }
+        var stored = localStorage.getItem('color-scheme');
+        document.querySelector('meta[name="color-scheme"]').content =
+          stored === 'light' || stored === 'dark' ? stored : 'light dark';
+      } catch (e) {}
+    </script>
+    <meta name="theme-color" content="#0e1012" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#dedad3" media="(prefers-color-scheme: light)" />
+    <meta property="og:title" content="VisionExtract AI" />
+    <meta
+      property="og:description"
+      content="Banco de extracción visual: marca las tablas, gráficos y figuras de un PDF, ocúltalas con su rótulo y obtén el documento en Markdown estructurado."
+    />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

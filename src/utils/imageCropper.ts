@@ -1,4 +1,4 @@
-import { CropItem, PageData } from '../types';
+import { BoilerplateBand, CropItem, PageData } from '../types';
 
 /**
  * Loads an image from a data URL or source string into an HTMLImageElement
@@ -57,12 +57,15 @@ export async function generateCropImage(
 
 /**
  * Generates the modified main page image where:
- * 1. Cropped regions are blanked out (filled with clean white).
- * 2. A clean placeholder box with the filename (e.g., '01_recorte.png') and type is stamped inside.
+ * 1. Repeated header/footer bands are wiped to plain white, so the model never
+ *    reads a letterhead it would otherwise repeat on every page.
+ * 2. Cropped regions are blanked out (filled with clean white).
+ * 3. A clean placeholder box with the filename (e.g., '01_recorte.png') and type is stamped inside.
  */
 export async function generateRedactedPageImage(
   sourceImage: HTMLImageElement | string,
-  crops: CropItem[]
+  crops: CropItem[],
+  blankBands: BoilerplateBand[] = []
 ): Promise<string> {
   const img = typeof sourceImage === 'string' ? await loadImage(sourceImage) : sourceImage;
   const canvas = document.createElement('canvas');
@@ -78,7 +81,15 @@ export async function generateRedactedPageImage(
   // 1. Draw full original image
   ctx.drawImage(img, 0, 0);
 
-  // 2. For each crop, blank out the area and stamp the filename tag
+  // 2. Wipe the bands that repeat page after page
+  ctx.fillStyle = '#FFFFFF';
+  for (const band of blankBands) {
+    const by = Math.round((band.top / 100) * canvas.height);
+    const bh = Math.round((band.height / 100) * canvas.height);
+    ctx.fillRect(0, by, canvas.width, bh);
+  }
+
+  // 3. For each crop, blank out the area and stamp the filename tag
   for (const crop of crops) {
     const px = Math.round((crop.box.x / 100) * canvas.width);
     const py = Math.round((crop.box.y / 100) * canvas.height);
@@ -132,7 +143,10 @@ export async function generateRedactedPageImage(
 /**
  * Helper to process all crops for a given page and return updated page data
  */
-export async function processPageCrops(page: PageData): Promise<{
+export async function processPageCrops(
+  page: PageData,
+  options: { blankBands?: BoilerplateBand[] } = {}
+): Promise<{
   updatedCrops: CropItem[];
   redactedDataUrl: string;
 }> {
@@ -147,7 +161,7 @@ export async function processPageCrops(page: PageData): Promise<{
     });
   }
 
-  const redactedDataUrl = await generateRedactedPageImage(img, updatedCrops);
+  const redactedDataUrl = await generateRedactedPageImage(img, updatedCrops, options.blankBands ?? []);
 
   return {
     updatedCrops,

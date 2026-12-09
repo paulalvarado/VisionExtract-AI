@@ -1,66 +1,111 @@
-import React, { useEffect, useRef, useState } from 'react';
-import mermaid from 'mermaid';
+import React, { useEffect, useState } from 'react';
+import { token, useThemeValue } from '../theme';
 
-mermaid.initialize({
-  startOnLoad: false,
-  theme: 'neutral',
-  securityLevel: 'loose',
-  fontFamily: 'system-ui, -apple-system, sans-serif',
-});
+type Mermaid = typeof import('mermaid').default;
+
+/**
+ * Mermaid arrastra cytoscape, katex y decenas de diagramas: más de 1 MB. Se
+ * descarga solo cuando un documento trae un diagrama.
+ */
+let mermaidPromise: Promise<Mermaid> | null = null;
+const loadMermaid = () => (mermaidPromise ??= import('mermaid').then((m) => m.default));
 
 interface MermaidRendererProps {
   chartCode: string;
 }
 
+let seq = 0;
+
+/** Diagrams are drawn in the bench's own palette, not in a library default. */
+function configure(mermaid: Mermaid) {
+  mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'strict',
+    theme: 'base',
+    fontFamily: token('--sans', 'sans-serif'),
+    fontSize: 13,
+    themeVariables: {
+      background: token('--chassis-2', '#ffffff'),
+      primaryColor: token('--chassis-3', '#ffffff'),
+      primaryTextColor: token('--ink', '#000000'),
+      primaryBorderColor: token('--line-strong', '#888888'),
+      secondaryColor: token('--chassis', '#eeeeee'),
+      tertiaryColor: token('--chassis', '#eeeeee'),
+      lineColor: token('--ink-3', '#888888'),
+      textColor: token('--ink', '#000000'),
+      mainBkg: token('--chassis-3', '#ffffff'),
+      nodeBorder: token('--line-strong', '#888888'),
+      clusterBkg: token('--chassis', '#eeeeee'),
+      clusterBorder: token('--line', '#cccccc'),
+      edgeLabelBackground: token('--chassis-2', '#ffffff'),
+      titleColor: token('--ink', '#000000'),
+      noteBkgColor: token('--lamp-wash', '#fff8e0'),
+      noteTextColor: token('--ink', '#000000'),
+      noteBorderColor: token('--lamp', '#e8a33d'),
+      pie1: token('--mark-table', '#6fb894'),
+      pie2: token('--mark-chart', '#6c9fd4'),
+      pie3: token('--mark-figure', '#a98ecb'),
+      pie4: token('--lamp', '#e8a33d'),
+    },
+  });
+}
+
 export const MermaidRenderer: React.FC<MermaidRendererProps> = ({ chartCode }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [svgContent, setSvgContent] = useState<string>('');
-  const [error, setError] = useState<string | null>(null);
+  const theme = useThemeValue();
+  const [svg, setSvg] = useState<string>('');
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    let isMounted = true;
-    const renderChart = async () => {
-      if (!chartCode.trim()) return;
-      try {
-        setError(null);
-        const id = `mermaid_${Math.random().toString(36).substring(2, 9)}`;
-        const { svg } = await mermaid.render(id, chartCode.trim());
-        if (isMounted) {
-          setSvgContent(svg);
-        }
-      } catch (err: any) {
-        if (isMounted) {
-          console.warn('Mermaid rendering note:', err);
-          setError(err?.message || 'No se pudo renderizar la sintaxis de diagrama Mermaid');
-        }
-      }
-    };
+    let alive = true;
+    const code = chartCode.trim();
+    if (!code) return;
 
-    renderChart();
+    (async () => {
+      try {
+        setFailed(false);
+        const mermaid = await loadMermaid();
+        if (!alive) return;
+        configure(mermaid);
+        const { svg: out } = await mermaid.render(`mmd_${++seq}`, code);
+        if (alive) setSvg(out);
+      } catch (err) {
+        console.warn('Mermaid no pudo renderizar el diagrama:', err);
+        if (alive) setFailed(true);
+      }
+    })();
 
     return () => {
-      isMounted = false;
+      alive = false;
     };
-  }, [chartCode]);
+  }, [chartCode, theme]);
 
-  if (error) {
+  if (failed) {
     return (
-      <div className="my-3 rounded-xl border border-amber-500/40 bg-amber-950/30 p-4 text-xs font-mono text-amber-300 shadow-md">
-        <div className="font-semibold text-amber-200 mb-1 flex items-center gap-1.5">
-          <span>⚠️ Diagrama Mermaid (Vista de Código Fuente):</span>
-        </div>
-        <pre className="overflow-x-auto whitespace-pre-wrap">{chartCode}</pre>
-      </div>
+      <figure className="my-4">
+        <figcaption className="t-label mb-1.5" style={{ color: 'var(--warn)' }}>
+          Diagrama no renderizable · código fuente
+        </figcaption>
+        <pre
+          className="t-meta overflow-x-auto p-3 whitespace-pre-wrap"
+          style={{
+            background: 'var(--stage)',
+            border: '1px solid var(--line)',
+            color: 'var(--ink-2)',
+            borderRadius: 5,
+          }}
+        >
+          {chartCode.trim()}
+        </pre>
+      </figure>
     );
   }
 
   return (
-    <div className="my-5 overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/90 p-5 shadow-xl">
-      <div
-        ref={containerRef}
-        className="flex justify-center bg-white/95 p-4 rounded-lg"
-        dangerouslySetInnerHTML={{ __html: svgContent }}
-      />
-    </div>
+    <figure
+      className="my-4 overflow-x-auto p-4"
+      style={{ background: 'var(--chassis-2)', border: '1px solid var(--line)', borderRadius: 5 }}
+    >
+      <div className="flex justify-center" dangerouslySetInnerHTML={{ __html: svg }} />
+    </figure>
   );
 };

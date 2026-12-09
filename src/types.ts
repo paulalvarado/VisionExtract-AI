@@ -37,6 +37,17 @@ export interface DocumentState {
   totalPages: number;
   currentPage: number;
   pages: PageData[];
+  boilerplate?: BoilerplateBands;
+  /**
+   * Repeated letterheads and footers are removed by default. Turn this on to
+   * put them back for a document where the band carries something the reader
+   * actually needs.
+   */
+  showBoilerplate?: boolean;
+  /** Set once the document has been filed in a book, so it is updated, not cloned. */
+  libraryId?: string;
+  /** The book it was filed in, so the library can show the right list on return. */
+  bookId?: string;
   extractedMarkdown?: string;
   createdAt: string;
 }
@@ -46,6 +57,35 @@ export interface AutoDetectSuggestion {
   type: VisualElementType;
   label: string;
   box: BoundingBox;
+}
+
+/**
+ * A crop as the Markdown references it. The model writes `01_recorte.png` in the
+ * body, so the filename is the only bridge back to the pixels.
+ */
+export interface MarkdownAsset {
+  fileName: string;
+  dataUrl?: string;
+  label: string;
+  type: VisualElementType;
+  pageNumber: number;
+}
+
+/** A horizontal band of the page, in percentages of its height. */
+export interface BoilerplateBand {
+  top: number;
+  height: number;
+}
+
+/**
+ * Letterhead and footer that repeat page after page. Detected by comparing the
+ * bands themselves, so a varying page number keeps a band out of this list.
+ */
+export interface BoilerplateBands {
+  header?: BoilerplateBand;
+  footer?: BoilerplateBand;
+  comparedPages: number;
+  repeatedOn: number;
 }
 
 export interface ExtractionResponse {

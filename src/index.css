@@ -1,1 +1,612 @@
 @import "tailwindcss";
+
+/* ============================================================
+   VisionExtract AI — light box world
+   Dark: a darkroom bench. Light: a daylight bench.
+   Luminance is the hierarchy: the page outranks the chassis.
+   ============================================================ */
+
+:root {
+  /* Sigue al sistema por defecto. El botón de tema solo cambia el <meta
+     name="color-scheme">, y estas dos reglas lo trasladan a la cascada: sin
+     JavaScript, la página sigue respetando la preferencia del sistema.
+     Cada color es light-dark(claro, oscuro). */
+  color-scheme: light dark;
+
+  /* Room */
+  --stage:        light-dark(#dedad3, #0e1012);
+  --stage-sunk:   light-dark(#cfcac2, #08090b);
+  --chassis:      light-dark(#f2efea, #15181b);
+  --chassis-2:    light-dark(#fbf9f6, #1c2024);
+  --chassis-3:    light-dark(#ffffff, #23282d);
+
+  /* The one hairline */
+  --line:         light-dark(#cec8bf, #282d32);
+  --line-strong:  light-dark(#a9a196, #3a4147);
+  --line-faint:   light-dark(#ded9d1, #1d2226);
+
+  /* Ink */
+  --ink:          light-dark(#17191c, #e9ebed);
+  --ink-2:        light-dark(#3b4248, #aab2b9);
+  --ink-3:        light-dark(#4a5158, #929ba2);
+  --ink-4:        light-dark(#565d64, #818a92);
+
+  /* The lamp — the single accent */
+  --lamp:         light-dark(#8a5408, #e8a33d);
+  --lamp-hot:     light-dark(#6d4206, #f6b757);
+  --lamp-deep:    light-dark(#b3730f, #b87b22);
+  --lamp-wash:    light-dark(rgb(138 84 8 / 0.13), rgb(232 163 61 / 0.14));
+  --lamp-edge:    light-dark(rgb(138 84 8 / 0.62), rgb(232 163 61 / 0.55));
+  --on-lamp:      light-dark(#fffaf2, #1a1204);
+
+  /* Region notation — secondary confirmation only */
+  --mark-table:   light-dark(#276b4b, #6fb894);
+  --mark-chart:   light-dark(#2c5f95, #6c9fd4);
+  --mark-figure:  light-dark(#6a4b96, #a98ecb);
+
+  /* Report */
+  --ok:           light-dark(#276b4b, #6fb894);
+  --warn:         light-dark(#7a5907, #d8a03a);
+  --bad:          light-dark(#a5392c, #d98177);
+
+  /* The lit object */
+  --sheet:        #ffffff;
+  --sheet-edge:   light-dark(rgb(26 29 32 / 0.16), rgb(255 255 255 / 0.14));
+  --stage-veil:   light-dark(rgb(222 218 211 / 0.7), rgb(8 9 11 / 0.66));
+
+  --ring:         light-dark(rgb(138 84 8 / 0.95), rgb(232 163 61 / 0.85));
+
+  --lift-1: 0 1px 2px light-dark(rgb(56 48 36 / 0.1), rgb(0 0 0 / 0.5));
+  --lift-2: 0 6px 16px -6px light-dark(rgb(56 48 36 / 0.22), rgb(0 0 0 / 0.65));
+  --lift-3: 0 18px 44px -18px light-dark(rgb(56 48 36 / 0.32), rgb(0 0 0 / 0.8));
+  --lamp-lift: 0 4px 14px -4px light-dark(rgb(138 84 8 / 0.28), rgb(232 163 61 / 0.34));
+
+  --rail-h: 3.5rem;
+
+  --sans: "Archivo", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Mono", monospace;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-stage:        var(--stage);
+  --color-stage-sunk:   var(--stage-sunk);
+  --color-chassis:      var(--chassis);
+  --color-chassis-2:    var(--chassis-2);
+  --color-chassis-3:    var(--chassis-3);
+  --color-line:         var(--line);
+  --color-line-strong:  var(--line-strong);
+  --color-line-faint:   var(--line-faint);
+  --color-ink:          var(--ink);
+  --color-ink-2:        var(--ink-2);
+  --color-ink-3:        var(--ink-3);
+  --color-ink-4:        var(--ink-4);
+  --color-lamp:         var(--lamp);
+  --color-lamp-hot:     var(--lamp-hot);
+  --color-lamp-deep:    var(--lamp-deep);
+  --color-lamp-wash:    var(--lamp-wash);
+  --color-on-lamp:      var(--on-lamp);
+  --color-mark-table:   var(--mark-table);
+  --color-mark-chart:   var(--mark-chart);
+  --color-mark-figure:  var(--mark-figure);
+  --color-ok:           var(--ok);
+  --color-warn:         var(--warn);
+  --color-bad:          var(--bad);
+  --color-sheet:        var(--sheet);
+
+  --font-sans: var(--sans);
+  --font-mono: var(--mono);
+
+  --shadow-lift-1: var(--lift-1);
+  --shadow-lift-2: var(--lift-2);
+  --shadow-lift-3: var(--lift-3);
+  --shadow-lamp:   var(--lamp-lift);
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--stage);
+  color: var(--ink);
+  font-family: var(--sans);
+  /* Mientras Archivo y JetBrains Mono llegan, la fuente de respaldo se escala a
+     su altura de x: el texto no salta de tamaño al cambiar de una a otra. */
+  font-size-adjust: from-font;
+  font-weight: 400;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Browser surfaces: themed, not left to the browser ---------- */
+
+::selection {
+  background: var(--lamp);
+  color: var(--on-lamp);
+}
+
+:root {
+  caret-color: var(--lamp);
+  accent-color: var(--lamp);
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background-color: var(--line-strong);
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--ink-4); }
+::-webkit-scrollbar-corner { background: transparent; }
+
+:focus { outline: none; }
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+a {
+  color: var(--lamp);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+  font-variant-numeric: inherit;
+}
+
+button:not(:disabled) { cursor: pointer; }
+
+img { -webkit-user-drag: none; }
+
+/* ---------- Typographic instruments ---------- */
+
+.t-meta {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.t-label {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.t-figure {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Instrument chrome ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4375rem;
+  height: 1.875rem;
+  padding-inline: 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--chassis-2);
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  font-weight: 400;
+  white-space: nowrap;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease);
+}
+.btn:hover:not(:disabled) { background: var(--chassis-3); color: var(--ink); border-color: var(--line-strong); }
+.btn:active:not(:disabled) { background: var(--chassis); }
+.btn:disabled { opacity: 0.4; }
+
+.btn-lamp {
+  background: var(--lamp);
+  border-color: var(--lamp);
+  color: var(--on-lamp);
+  font-weight: 600;
+  box-shadow: var(--lamp-lift);
+}
+.btn-lamp:hover:not(:disabled) { background: var(--lamp-hot); border-color: var(--lamp-hot); color: var(--on-lamp); }
+.btn-lamp:active:not(:disabled) { background: var(--lamp-deep); border-color: var(--lamp-deep); }
+.btn-lamp:disabled { box-shadow: none; }
+
+.btn-ghost { background: transparent; border-color: transparent; }
+.btn-danger { color: var(--bad); border-color: var(--bad); }
+.btn-danger:hover:not(:disabled) { color: var(--bad); border-color: var(--bad); background: var(--chassis-3); }
+
+/* Confirmación modal. El navegador la pone en la capa superior y vuelve la
+   página inerte; esto evita además que el scroll se escape a la página. */
+.confirm-dialog {
+  inline-size: min(26rem, calc(100vw - 2rem));
+  margin: auto;
+  padding: 1.25rem;
+  color: var(--ink);
+  background: var(--chassis-3);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  box-shadow: var(--lift-3);
+}
+
+.confirm-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.confirm-dialog::backdrop {
+  background: var(--stage-veil);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.btn-ghost:hover:not(:disabled) { background: var(--chassis-2); border-color: var(--line); }
+
+.btn-lg { height: 2.25rem; padding-inline: 0.875rem; font-size: 0.8125rem; }
+.btn-sq { width: 1.875rem; padding-inline: 0; }
+.btn-lg.btn-sq { width: 2.25rem; }
+
+.field {
+  height: 1.75rem;
+  padding-inline: 0.5rem;
+  background: var(--stage);
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 0.75rem;
+  width: 100%;
+}
+.field::placeholder { color: var(--ink-4); }
+.field:focus-visible { border-color: var(--lamp); outline-offset: 1px; }
+
+/* Segmented instrument switch */
+.seg {
+  display: inline-flex;
+  padding: 2px;
+  background: var(--stage-sunk);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  gap: 2px;
+}
+.seg > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 1.625rem;
+  padding-inline: 0.625rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease);
+}
+.seg > button:hover:not([aria-selected="true"]):not([aria-checked="true"]) { color: var(--ink); background: var(--chassis-2); }
+.seg-sm { padding: 1px; border-radius: 4px; gap: 1px; }
+.seg-sm > button {
+  height: 1.25rem;
+  padding-inline: 0.4375rem;
+  font-size: 0.6875rem;
+  border-radius: 3px;
+}
+
+.seg > button[aria-selected="true"],
+.seg > button[aria-checked="true"] {
+  background: var(--chassis-3);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--lift-1);
+}
+
+/* ---------- The stage & the lit sheet ---------- */
+
+.stage {
+  background-color: var(--stage);
+  background-image: radial-gradient(120% 90% at 50% 40%, var(--chassis) 0%, var(--stage) 55%, var(--stage-sunk) 100%);
+}
+
+.sheet {
+  background: var(--sheet);
+  box-shadow: var(--lift-3), 0 0 0 1px var(--sheet-edge);
+}
+
+/* Registration corners */
+.registration::before,
+.registration::after,
+.registration > .reg-b::before,
+.registration > .reg-b::after {
+  content: "";
+  position: absolute;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--line-strong);
+  transition: border-color 160ms var(--ease);
+}
+.registration::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.registration::after { top: -1px; right: -1px; border-left: 0; border-bottom: 0; }
+.registration > .reg-b { position: absolute; inset: 0; pointer-events: none; }
+.registration > .reg-b::before { bottom: -1px; left: -1px; border-right: 0; border-top: 0; }
+.registration > .reg-b::after { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+
+.registration[data-hot="true"]::before,
+.registration[data-hot="true"]::after,
+.registration[data-hot="true"] > .reg-b::before,
+.registration[data-hot="true"] > .reg-b::after { border-color: var(--lamp); }
+
+/* ---------- Shutter handles ---------- */
+
+.sheet,
+.shutter,
+.handle { touch-action: none; }
+
+.shutter { position: absolute; }
+
+.handle {
+  position: absolute;
+  background: var(--lamp);
+  box-shadow: 0 0 0 1px var(--on-lamp);
+  border-radius: 1px;
+  z-index: 30;
+}
+
+/* The grab area is a finger, not the 9px square that is drawn. */
+.handle::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-0.375rem); }
+  to   { opacity: 1; transform: none; }
+}
+.anim-in { animation: slide-down 200ms var(--ease) both; }
+
+@keyframes sweep {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(340%); }
+}
+.anim-sweep { animation: sweep 1.2s var(--ease) infinite; }
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+.anim-pulse { animation: pulse-soft 1.8s ease-in-out infinite; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.anim-spin { animation: spin 900ms linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Extracted document typography ---------- */
+
+.doc {
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+.doc > * + * { margin-top: 0.875rem; }
+.doc h1, .doc h2, .doc h3 { font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
+.doc h1 { font-size: 1.5rem; margin-top: 2rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--line); }
+.doc h2 { font-size: 1.1875rem; margin-top: 1.75rem; }
+.doc h3 { font-size: 1rem; margin-top: 1.5rem; color: var(--ink-2); }
+.doc > h1:first-child, .doc > h2:first-child, .doc > h3:first-child { margin-top: 0; }
+.doc p, .doc li { max-width: 72ch; }
+.doc strong { font-weight: 600; }
+.doc em { font-style: italic; color: var(--ink-2); }
+.doc ul, .doc ol { padding-left: 1.25rem; }
+.doc li + li { margin-top: 0.25rem; }
+.doc ul { list-style: square; }
+.doc ol { list-style: decimal; }
+.doc li::marker { color: var(--ink-4); }
+.doc hr { border: 0; border-top: 1px solid var(--line); margin-block: 1.75rem; }
+.doc a { color: var(--lamp); }
+
+/* ---------- Figures inside the extracted document ---------- */
+
+.doc-figure {
+  display: block;
+  margin-block: 1rem;
+}
+
+.doc-figure-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+
+.doc-figure-cap {
+  display: block;
+  margin-top: 0.375rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  line-height: 1.45;
+  color: var(--ink-3);
+  text-align: center;
+}
+
+.doc-figure-gap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 0.875rem;
+  background: var(--chassis);
+  border: 1px dashed var(--line-strong);
+  border-radius: 5px;
+}
+
+/* ---------- Indexes: the page number is a field, not a run of dots ---------- */
+
+.doc-index-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.doc-index-title {
+  flex: 1 1 auto;
+}
+
+.doc-index-page {
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-4);
+}
+
+.doc ol:has(> .doc-index-item),
+.doc ul:has(> .doc-index-item) {
+  padding-left: 1.5rem;
+}
+
+.doc :has(> .doc-index-item) > li + li {
+  margin-top: 0.1875rem;
+}
+
+/* ---------- The paginated document: one sheet per page ---------- */
+
+/* Barra de progreso nativa: <progress> da el rol y el valor a los lectores de
+   pantalla; esto solo la viste. Los prefijos -webkit- y -moz- van en reglas
+   separadas, o el navegador descarta la regla entera. */
+progress.meter {
+  appearance: none;
+  display: block;
+  inline-size: 100%;
+  block-size: 2px;
+  border: 0 solid;
+  overflow: clip;
+  background: var(--line);
+}
+
+progress.meter::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.meter::-webkit-progress-value {
+  background: var(--lamp);
+  transition: inline-size 0.3s var(--ease);
+}
+
+progress.meter::-moz-progress-bar {
+  background: var(--lamp);
+}
+
+.doc-page {
+  background: var(--chassis-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1.5rem 1.25rem;
+}
+
+.doc-page + .doc-page {
+  margin-top: 1.25rem;
+  /* Un documento largo trae decenas de páginas con tablas, figuras y
+     diagramas. La primera está a la vista; las demás no se maquetan ni se
+     pintan hasta acercarse. La altura de reserva es la de una página media de
+     Markdown, y `auto` recuerda la real en cuanto se ha visto una vez. */
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 48rem;
+}
+
+@media (min-width: 768px) {
+  .doc-page {
+    padding: 2rem 2.25rem 2.25rem;
+  }
+  .doc-page + .doc-page {
+    margin-top: 1.75rem;
+  }
+}
+
+.doc-page-plate {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.doc-page-tag {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: baseline;
+  gap: 0.375rem;
+  padding: 0.2rem 0.4rem;
+  background: var(--chassis);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  transition: color 140ms var(--ease), border-color 140ms var(--ease);
+}
+
+.doc-page-tag-num {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+
+button.doc-page-tag:hover {
+  border-color: var(--lamp);
+  color: var(--lamp);
+}
+
+button.doc-page-tag:hover .doc-page-tag-num {
+  color: var(--lamp);
+}
+
+.doc-page-rule {
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--line);
+}
+
+.doc-page-meta {
+  flex-shrink: 0;
+}

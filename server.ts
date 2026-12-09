@@ -3,6 +3,7 @@ import path from "path";
 import { createServer as createViteServer } from "vite";
 import dotenv from "dotenv";
 import { GoogleGenAI, Type } from "@google/genai";
+import { mountLibrary } from "./server/library";
 
 dotenv.config();
 
@@ -33,7 +34,8 @@ function cleanBase64(dataUrlOrBase64: string): { data: string; mimeType: string 
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  // The Dockerfile and docker-compose both set PORT; honour it.
+  const PORT = Number(process.env.PORT) || 3000;
 
   app.use(express.json({ limit: "60mb" }));
   app.use(express.urlencoded({ extended: true, limit: "60mb" }));
@@ -42,6 +44,9 @@ async function startServer() {
   app.get("/api/health", (_req, res) => {
     res.json({ status: "ok", time: new Date().toISOString() });
   });
+
+  // The library: books, documents, pages and the vector index behind the chat.
+  mountLibrary(app, getGeminiClient);
 
   // 1. Auto-detect visual areas (tables, charts, images) using Gemini
   app.post("/api/auto-detect", async (req, res) => {
@@ -214,8 +219,13 @@ INSTRUCCIONES CLAVE DE EXTRACCIÓN:
 3. **Gráficos y Diagramas**: 
    - Si el recorte contiene un gráfico (de barras, líneas, pastel, organigrama, flujo, etc.), intenta replicarlo fielmente utilizando sintaxis Mermaid (por ejemplo \`\`\`mermaid ... \`\`\`).
    - IMPORTANTE: Si el gráfico es demasiado complejo, denso, multidimensional o fotográfico para ser representado con precisión exacta en Mermaid, proporciona en su lugar una descripción textual altamente detallada y exhaustiva que incluya todos los datos numéricos, series, porcentajes, tendencias, ejes, leyendas y relaciones visuales del gráfico para asegurar que NO se pierda absolutamente nada de información.
-4. **Imágenes / Figuras**: Para ilustraciones, mapas o fotos, incluye la referencia al recorte con pie de figura descriptivo: ej. '![01_recorte.png](01_recorte.png) *Descripción detallada de la figura...*'.
-5. **Formato**: Devuelve exclusivamente el contenido en formato Markdown limpio, bien estructurado y listo para ser almacenado en una base de datos centralizada de documentos.`;
+4. **Imágenes / Figuras**: Para ilustraciones, mapas o fotos, incluye la referencia al recorte con pie de figura descriptivo: ej. '![01_recorte.png](01_recorte.png) *Descripción detallada de la figura...*'. Usa exactamente el nombre de archivo del recorte, sin rutas ni prefijos, tanto en la ruta como en el texto alternativo: el visor resuelve ese nombre contra el recorte real.
+5. **Índices y tablas de contenido**: si la página contiene un índice, un sumario o una tabla de contenido, reprodúcelo como una lista anidada de Markdown con la jerarquía real del documento (nunca más de tres niveles).
+   - Conserva la numeración propia del documento ('4.2.1') tal como aparece.
+   - Nunca escribas puntos, guiones ni ningún carácter de relleno entre el título y su número de página: escribe el título y, tras un espacio, el número de página.
+   - Escribe cada entrada en una sola línea y no repitas la misma entrada dos veces ni la partas en varias líneas para alinearla.
+6. **Encabezados, pies y folios**: las bandas superior e inferior de la página pueden aparecer completamente en blanco porque ya se comprobó que son un encabezado o un pie que se repite en todo el documento. No las transcribas, no escribas marcadores por ellas y no las menciones.
+7. **Formato**: Devuelve exclusivamente el contenido en formato Markdown limpio, bien estructurado y listo para ser almacenado en una base de datos centralizada de documentos.`;
 
       parts.push({
         text: `\n\n--- INSTRUCCIÓN DE LA CONSULTA ---\n${userPromptBase}\n\n${systemRules}`,
@@ -256,7 +266,7 @@ INSTRUCCIONES CLAVE DE EXTRACCIÓN:
   }
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`DocVisual AI Extractor Server running on http://localhost:${PORT}`);
+    console.log(`VisionExtract AI server running on http://localhost:${PORT}`);
   });
 }
 

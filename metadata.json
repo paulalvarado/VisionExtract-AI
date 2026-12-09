@@ -1,6 +1,6 @@
 {
-  "name": "DocVisual AI Extractor",
-  "description": "Extractor visual e interactivo de PDFs a Markdown estructurado con detección y recorte de tablas, gráficos e imágenes potenciado por Gemini.",
+  "name": "VisionExtract AI",
+  "description": "Banco de extracción visual: marca las tablas, gráficos y figuras de un PDF, se ocluyen y recortan con su rótulo, y el documento vuelve como Markdown estructurado con Mermaid.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

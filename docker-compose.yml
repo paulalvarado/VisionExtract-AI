@@ -1,0 +1,43 @@
+name: vision-extract-ai
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: vision-extract-ai-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: visionextract
+      POSTGRES_PASSWORD: visionextract
+      POSTGRES_DB: visionextract
+    # 5433 on the host: a Postgres already installed locally keeps 5432.
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U visionextract -d visionextract"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vision-extract-ai-api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://visionextract:visionextract@db:5432/visionextract
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?define GEMINI_API_KEY en .env}
+      PORT: 3000
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
+    name: vision-extract-ai-pgdata

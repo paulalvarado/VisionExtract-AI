@@ -18,6 +18,7 @@ WORKDIR /app
 
 COPY tsconfig.json vite.config.ts index.html ./
 COPY server.ts ./
+COPY server/ ./server/
 COPY src/ ./src/
 COPY assets/ ./assets/
 

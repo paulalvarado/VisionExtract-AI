@@ -6,3 +6,9 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Herramientas locales de agentes de IA y capturas de revisión de diseño
+.agents/
+.claude/
+.impeccable/
+skills-lock.json
