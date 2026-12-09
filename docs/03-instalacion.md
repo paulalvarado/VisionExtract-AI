@@ -8,6 +8,8 @@ Todo el trabajo con el proyecto (arrancarlo, desarrollar, verificar tipos y comp
 - Una clave de la API de Gemini, que se obtiene en Google AI Studio.
 - Los puertos **3000** (aplicación) y **5433** (PostgreSQL) libres. Postgres usa el 5433 del host para no chocar con un Postgres local en el 5432.
 
+Ambos puertos se publican **solo en `127.0.0.1`**: la aplicación no tiene autenticación y las credenciales de Postgres son públicas, así que no deben ser accesibles desde otros equipos de la red.
+
 ## Variables de entorno
 
 Se definen en un archivo `.env` en la raíz del proyecto. El archivo `.env` **no se sube a git** (está en `.gitignore`) **ni entra en la imagen Docker** (está en `.dockerignore`).
@@ -44,8 +46,8 @@ Esto levanta dos contenedores:
 
 | Servicio | Contenedor | Puerto en el host | Imagen |
 |---|---|---|---|
-| `db` | `vision-extract-ai-db` | `5433` → 5432 | `pgvector/pgvector:pg17` |
-| `api` | `vision-extract-ai-api` | `3000` → 3000 | construida desde el `Dockerfile` |
+| `db` | `vision-extract-ai-db` | `127.0.0.1:5433` → 5432 | `pgvector/pgvector:pg17` |
+| `api` | `vision-extract-ai-api` | `127.0.0.1:3000` → 3000 | construida desde el `Dockerfile` |
 
 `api` espera a que `db` pase su *healthcheck* (`pg_isready`). El esquema de la base de datos se aplica solo, con la primera petición a la biblioteca (ver [Base de datos](05-base-de-datos.md#cómo-se-aplica-el-esquema)).
 
@@ -78,7 +80,7 @@ Después arranca el servidor de desarrollo en un contenedor Node conectado a la 
 ```sh
 docker run --rm -it --name vea-dev \
   --network vision-extract-ai_default \
-  -p 3000:3000 \
+  -p 127.0.0.1:3000:3000 \
   -v "$(pwd):/app" \
   -v vea-dev-nm:/app/node_modules \
   -w /app \
@@ -87,7 +89,7 @@ docker run --rm -it --name vea-dev \
   node:22-alpine sh -c "npm ci && npm run dev"
 ```
 
-> El modo desarrollo usa el puerto 3000, igual que el contenedor `api`. Antes de arrancarlo, detén `api` con `docker compose stop api`, o cambia `-p 3000:3000` por otro puerto, por ejemplo `-p 3001:3000`.
+> El modo desarrollo usa el puerto 3000, igual que el contenedor `api`. Antes de arrancarlo, detén `api` con `docker compose stop api`, o cambia `-p 127.0.0.1:3000:3000` por otro puerto, por ejemplo `-p 127.0.0.1:3001:3000`.
 >
 > En PowerShell, sustituye `$(pwd)` por `${PWD}` y las barras invertidas finales por acentos graves (`` ` ``).
 

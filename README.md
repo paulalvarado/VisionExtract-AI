@@ -40,6 +40,15 @@ Para detenerlo, usa `docker compose down`. Si además quieres borrar los datos d
 
 Todo el trabajo con el proyecto (desarrollo, comprobación de tipos y compilación) se hace dentro de Docker. Consulta [docs/03-instalacion.md](docs/03-instalacion.md).
 
+## Seguridad: pensado para uso local
+
+VisionExtract AI está pensado para que **cada persona lo ejecute en su propio equipo**, con su propia clave de Gemini.
+
+- **No tiene autenticación.** Quien llegue a la aplicación puede leer y borrar la biblioteca y gastar la cuota de Gemini de la clave configurada.
+- Por eso `docker-compose.yml` publica la aplicación y la base de datos **solo en `127.0.0.1`**: no son accesibles desde otros equipos de la red.
+- **No lo expongas a Internet ni a una red compartida** sin poner delante un control de acceso. Consulta [docs/09-despliegue.md](docs/09-despliegue.md#seguridad).
+- Las credenciales de Postgres de `docker-compose.yml` son públicas: sirven solo para uso local.
+
 ## Documentación
 
 | Documento | Contenido |
@@ -59,6 +68,10 @@ Documentos de producto y diseño:
 
 - [PRODUCT.md](PRODUCT.md): propósito, usuarios y restricciones.
 - [DESIGN.md](DESIGN.md): sistema visual.
+
+## Licencia
+
+[MIT](LICENSE).
 
 ## Stack
 

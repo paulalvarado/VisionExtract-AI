@@ -10,8 +10,10 @@ services:
       POSTGRES_PASSWORD: visionextract
       POSTGRES_DB: visionextract
     # 5433 on the host: a Postgres already installed locally keeps 5432.
+    # Only on 127.0.0.1: the credentials above are public, so the database must
+    # never be reachable from other machines on the network.
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -35,8 +37,10 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:?define GEMINI_API_KEY en .env}
       PORT: 3000
       NODE_ENV: production
+    # Only on 127.0.0.1: the app has no authentication, so it is not published
+    # to the local network.
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
 
 volumes:
   pgdata:

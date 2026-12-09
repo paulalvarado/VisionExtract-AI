@@ -39,8 +39,13 @@ Sin `DATABASE_URL`, la aplicación funciona igualmente como banco de extracción
 
 ## Seguridad
 
+El proyecto está pensado para **uso local individual**: cada persona lo ejecuta en su equipo con su propia clave de Gemini. Para ese uso, `docker-compose.yml` publica la aplicación y Postgres **solo en `127.0.0.1`**, de modo que otros equipos de la misma red (oficina, Wi‑Fi pública) no pueden entrar.
+
+Si lo despliegas en un servidor:
+
 - **No hay autenticación ni control de acceso.** Cualquiera que llegue a la URL puede leer, modificar y borrar la biblioteca, y gastar cuota de Gemini con tu clave. En un servidor expuesto, ponla detrás de un control de acceso: autenticación básica en el proxy de Dokploy o Traefik, una VPN, Cloudflare Access o similar.
-- Cambia las credenciales `visionextract/visionextract` del `docker-compose.yml` en cualquier entorno que no sea local, y no expongas el puerto de Postgres.
+- Cambia las credenciales `visionextract/visionextract` del `docker-compose.yml` en cualquier entorno que no sea local (son públicas en el repositorio), y no expongas el puerto de Postgres.
+- Mantén las dependencias al día: `npm audit` dentro de Docker muestra lo pendiente, y `npm audit fix` aplica los arreglos que no rompen compatibilidad.
 - La clave de Gemini solo vive en el servidor. No la pongas nunca en el código ni en variables que lleguen al frontend.
 - El cuerpo de las peticiones admite hasta 60 MB. Si hay un proxy delante, ajusta su límite (por ejemplo, `client_max_body_size` en nginx).
 

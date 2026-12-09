@@ -6,8 +6,9 @@
 |---|---|
 | `docker compose up` falla con `define GEMINI_API_KEY en .env` | Falta la variable. Crea `.env` en la raíz con `GEMINI_API_KEY=…`. |
 | `failed to connect to the docker API` | Docker no está arrancado. Arranca Docker Desktop y espera a que `docker info` responda. |
-| El puerto 3000 o el 5433 están ocupados | Detén lo que los usa, o cambia el puerto del host en `docker-compose.yml` (`"3001:3000"`). |
-| El modo desarrollo no arranca porque el puerto 3000 está en uso | El contenedor `api` ya lo ocupa: `docker compose stop api`, o publica el de desarrollo en otro puerto (`-p 3001:3000`). |
+| El puerto 3000 o el 5433 están ocupados | Detén lo que los usa, o cambia el puerto del host en `docker-compose.yml` (`"127.0.0.1:3001:3000"`). |
+| No se puede abrir la aplicación desde otro equipo de la red | Es intencionado: los puertos se publican solo en `127.0.0.1` porque la aplicación no tiene autenticación. Ver [Despliegue · Seguridad](09-despliegue.md#seguridad) antes de cambiarlo. |
+| El modo desarrollo no arranca porque el puerto 3000 está en uso | El contenedor `api` ya lo ocupa: `docker compose stop api`, o publica el de desarrollo en otro puerto (`-p 127.0.0.1:3001:3000`). |
 
 ## Biblioteca
 
